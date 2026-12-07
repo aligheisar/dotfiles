@@ -14,3 +14,4 @@
 .local/bin/coderabbit
 .local/bin/copilot
 .local/bin/cr
+.config/gtk-3.0/bookmarks
