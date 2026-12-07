@@ -37,7 +37,7 @@ export PATH="$HOME/.local/bin:$PATH"
 export DOTNET_CLI_HOME="$XDG_DATA_HOME"/dotnet
 export NPM_CONFIG_INIT_MODULE="$XDG_CONFIG_HOME"/npm/config/npm-init.js
 export NPM_CONFIG_CACHE="$XDG_CACHE_HOME"/npm
-export NPM_CONFIG_TMP="$XDG_RUNTIME_DIR"/npm
+export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME"/npm/npmrc
 export PARALLEL_HOME="$XDG_CONFIG_HOME"/parallel 
 . "/home/ali/.local/share/cargo/env"
 
