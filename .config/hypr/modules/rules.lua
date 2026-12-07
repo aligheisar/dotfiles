@@ -7,6 +7,12 @@ hl.window_rule({
 })
 
 hl.window_rule({
+  name  = "float-emulator",
+  match = { class = "Emulator" },
+  float = true,
+})
+
+hl.window_rule({
   -- Fix some dragging issues with XWayland
   name     = "fix-xwayland-drags",
   match    = {
