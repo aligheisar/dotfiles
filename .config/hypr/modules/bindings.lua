@@ -12,6 +12,7 @@ local down      = "J"
 
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
+hl.bind("CTRL + ALT + L", hl.dsp.exec_cmd("hyprlock --grace 0"))
 hl.bind(thirdMod .. " + E",
   hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("cliphist-rofi-img"))
