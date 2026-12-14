@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+STATE="${XDG_RUNTIME_DIR:-/run/user/$UID}/phone-av"
+VIDEO=/dev/video10
+mkdir -p -m 700 "$STATE"
+if [[ ${PHONE_AV_LOCKED:-} != 1 ]]; then
+  flock -n -E 75 -o "$STATE/lock" env PHONE_AV_LOCKED=1 bash "$0" "$@" || { rc=$?; if [[ $rc == 75 ]]; then echo "phone-av is locked by another process; check fuser $STATE/lock" >&2; fi; exit "$rc"; }
+  exit 0
+fi
+unset PHONE_AV_LOCKED
+alive() {
+  [[ -f "$STATE/pid" ]] || return 1
+  local p t
+  read -r p t < "$STATE/pid" || return 1
+  [[ -r /proc/$p/stat ]] && [[ $(awk '{print $22}' "/proc/$p/stat" 2>/dev/null) == "$t" ]] && [[ $(cat "/proc/$p/comm" 2>/dev/null) == scrcpy ]]
+}
+cleanup() {
+  local p t f id failed=0
+  if alive; then
+    read -r p t < "$STATE/pid"
+    kill "$p" 2>/dev/null || true
+    for ((i=0;i<50;i++)); do alive || break; sleep .1; done
+    if alive; then kill -KILL "$p" 2>/dev/null || true; sleep .2; fi
+    if alive; then echo 'Could not stop scrcpy' >&2; return 1; fi
+  fi
+  rm -f "$STATE/pid"
+  for f in source sink; do
+    if [[ -f "$STATE/$f" ]]; then
+      id=$(cat "$STATE/$f")
+      if pactl list modules short | awk -v id="$id" '$1==id && /phone_av_/ {found=1} END {exit !found}'; then
+        if ! pactl unload-module "$id"; then failed=1; continue; fi
+      fi
+      rm -f "$STATE/$f"
+    fi
+  done
+  if [[ -f "$STATE/video-owned" ]]; then
+    if [[ ! -d /sys/module/v4l2loopback ]] || sudo modprobe -r v4l2loopback; then
+      rm -f "$STATE/video-owned"
+    else
+      echo 'Virtual webcam is busy; close apps using it and retry cleanup.' >&2
+      failed=1
+    fi
+  fi
+  return "$failed"
+}
+start() {
+  local facing=front preview=0 p id
+  while (($#)); do
+    case "$1" in --back) facing=back;; --preview) preview=1;; *) echo "Unknown option: $1" >&2; return 2;; esac
+    shift
+  done
+  if alive; then echo 'Already running.'; return; fi
+  for c in scrcpy adb pactl v4l2-ctl sudo nohup; do command -v "$c" >/dev/null || { echo "Missing command: $c" >&2; return 1; }; done
+  adb get-state | grep -qx device || { echo 'Connect and authorize one Android device first.' >&2; return 1; }
+  pactl info >/dev/null
+  cleanup
+  trap 'rc=$?; trap - ERR; cleanup || true; exit "$rc"' ERR
+  if [[ ! -e "$VIDEO" ]]; then
+    if [[ -d /sys/module/v4l2loopback ]]; then echo 'v4l2loopback is already loaded without /dev/video10; configure it first.' >&2; return 1; fi
+    sudo modprobe v4l2loopback video_nr=10 card_label='Phone Camera' exclusive_caps=1
+    touch "$STATE/video-owned"
+  fi
+  if [[ $(cat /sys/class/video4linux/video10/name 2>/dev/null) != 'Phone Camera' ]]; then
+    echo '/dev/video10 is not Phone Camera; refusing to use it.' >&2
+    cleanup; return 1
+  fi
+  id=$(pactl load-module module-null-sink sink_name=phone_av_sink sink_properties=device.description=Phone_AV_Sink)
+  printf '%s\n' "$id" > "$STATE/sink"
+  id=$(pactl load-module module-remap-source master=phone_av_sink.monitor source_name=phone_av_mic source_properties=device.description=Phone_Microphone)
+  printf '%s\n' "$id" > "$STATE/source"
+  local args=(--video-source=camera --camera-facing="$facing" --camera-size=1280x720 --camera-fps=30 --audio-source=mic --v4l2-sink="$VIDEO")
+  ((preview)) || args+=(--no-video-playback --no-window)
+  SDL_AUDIODRIVER=pulseaudio PULSE_SINK=phone_av_sink nohup scrcpy "${args[@]}" > "$STATE/scrcpy.log" 2>&1 < /dev/null &
+  p=$!
+  printf '%s %s\n' "$p" "$(awk '{print $22}' "/proc/$p/stat")" > "$STATE/pid"
+  sleep 2
+  if ! alive; then cat "$STATE/scrcpy.log" >&2; cleanup; return 1; fi
+  trap - ERR
+  echo "Started (PID $p). Select Phone Camera and Phone_Microphone."
+  echo "Log: $STATE/scrcpy.log"
+}
+case "${1:-start}" in
+  start) if (($#)); then shift; fi; start "$@";;
+  stop|cleanup) cleanup; echo 'Stopped and cleaned up owned resources.';;
+  restart) shift; cleanup; start "$@";;
+  status) if alive; then echo 'Running'; else echo 'Stopped'; fi; echo "Log: $STATE/scrcpy.log";;
+  *) echo "Usage: $0 {start [--back] [--preview]|stop|restart|status|cleanup}"; exit 2;;
+esac
