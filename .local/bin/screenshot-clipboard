@@ -1,0 +1,14 @@
+#!/bin/sh
+
+image=$(mktemp "${TMPDIR:-/tmp}/screenshot-XXXXXXXX.png") || exit 1
+trap 'rm -f "$image"' EXIT HUP INT TERM
+
+if [ "$1" = selection ]; then
+  geometry=$(slurp) || exit 0
+  grim -g "$geometry" "$image" || exit 1
+else
+  grim "$image" || exit 1
+fi
+
+cliphist store < "$image"
+wl-copy --type image/png < "$image"

@@ -132,8 +132,8 @@ hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("prev-song"), { locked = true })
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("play-next"), { locked = true })
 hl.bind(secondMod .. " + M", hl.dsp.exec_cmd("select-play-next"), { locked = true })
 hl.bind(secondMod .. " + N", hl.dsp.exec_cmd("networkmanager_dmenu"), { locked = true })
-hl.bind("Print", hl.dsp.exec_cmd("grim"), { locked = true })
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd('grim -g "$(slurp)"'), { locked = true })
+hl.bind("Print", hl.dsp.exec_cmd("screenshot-clipboard"), { locked = true })
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("screenshot-clipboard selection"), { locked = true })
 
 -- Quickshell
 hl.bind(thirdMod .. " + L", hl.dsp.global("quickshell:toggle-lyrics"), { repeating = false })

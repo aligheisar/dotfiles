@@ -41,10 +41,9 @@ elif [ "$exit_code" -eq 10 ]; then
   fi
 else
   if [ -n "$item" ]; then
-    content=$(echo "$item" | cliphist decode)
-
-    # Copy to clipboard
-    printf '%s' "$content" | wl-copy
+    # cliphist can decode binary image data, which shell variables cannot hold.
+    # Stream the decoded entry directly to wl-copy to preserve its MIME type.
+    printf '%s\n' "$item" | cliphist decode | wl-copy
 
     # Type into the focused application
     # wtype "$content"

@@ -221,6 +221,7 @@ exec blueman-applet &
 exec mpd &
 exec awww-daemon &
 exec wl-clip-persist --clipboard regular --reconnect-tries 0 &
+exec wl-paste --type image/png --watch cliphist store &
 exec wl-paste --type text --watch cliphist store &
 
 assign [app_id="zen"] $ws1
