@@ -2,6 +2,7 @@ import Quickshell
 import QtQuick
 import qs.components
 import qs.components.network
+import "components/bluetooth"
 import qs.overlays
 import qs.config
 import qs.colors
@@ -54,6 +55,7 @@ Scope {
                     bottomPadding: Config.spacing.md
 
                     NetworkWidget {}
+                    BluetoothWidget {}
                     Volume {}
                     Lang {}
                     Date {}
