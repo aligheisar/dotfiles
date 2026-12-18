@@ -90,15 +90,9 @@ case ":$PATH:" in
 esac
 [ -s "$BUN_INSTALL/_bun" ] && source "$BUN_INSTALL/_bun"
 
-# Gradle and Go
-export GRADLE_USER_HOME="$XDG_DATA_HOME/gradle"
+# Go
 export GOPATH="$XDG_DATA_HOME/go"
 export PATH="$GOPATH/bin:$PATH"
-
-# Rust
-export CARGO_HOME="$XDG_DATA_HOME/cargo"
-export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
-source "$CARGO_HOME/env"
 
 # Android
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
