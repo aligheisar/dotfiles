@@ -38,6 +38,9 @@ video/quicktime=mpv.desktop
 x-scheme-handler/zcode=zcode.desktop
 x-scheme-handler/t3code=com.t3tools.T3Code.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+application/vnd.android.package-archive=ai.storyteller.gridcraft.desktop
+text/csv=ai.storyteller.gridcraft.desktop
+application/pdf=ai.storyteller.pdfcraft.desktop
 
 [Added Associations]
 x-scheme-handler/http=zen.desktop;
@@ -52,3 +55,6 @@ application/x-extension-xhtml=zen.desktop;
 application/x-extension-xht=zen.desktop;
 image/png=org.gnome.Loupe.desktop;swayimg.desktop;
 x-scheme-handler/tonsite=org.telegram.desktop.desktop;
+application/vnd.android.package-archive=ai.storyteller.gridcraft.desktop;
+text/csv=ai.storyteller.gridcraft.desktop;
+application/pdf=ai.storyteller.pdfcraft.desktop;
