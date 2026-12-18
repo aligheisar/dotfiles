@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import Quickshell.Io
 import QtQuick
 import qs.services
 import qs.config
@@ -23,7 +24,7 @@ ShellRoot {
         exclusiveZone: 0
         mask: Region {
             // Keeps the window click-through whenever there is nothing to show.
-            item: root.hasLyric ? hoverZone : null
+            item: root.hasLyric && !root.lifted ? hoverZone : null
         }
         color: "transparent"
 
@@ -31,7 +32,35 @@ ShellRoot {
         readonly property int padH: 10
         readonly property int liftPx: 48
 
-        readonly property bool hovered: hasLyric && hoverHandler.hovered
+        property bool lifted: false
+        readonly property bool hovered: hasLyric && lifted
+        onHasLyricChanged: if (!hasLyric) lifted = false
+
+        // Once lifted, leave the input region empty so the exposed application
+        // receives clicks. Track the pointer through Hyprland until it leaves.
+        Timer {
+            interval: 100
+            repeat: true
+            running: root.lifted && root.hasLyric
+            onTriggered: if (!cursorQuery.running) cursorQuery.running = true
+        }
+        Process {
+            id: cursorQuery
+            command: ["hyprctl", "cursorpos"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const match = text.trim().match(/^(-?\d+)\s*,\s*(-?\d+)/);
+                    if (!match || !root.screen) return;
+                    const x = Number(match[1]) - root.screen.x;
+                    const y = Number(match[2]) - root.screen.y;
+                    const bottom = root.screen.height;
+                    const left = root.padH;
+                    if (x < left || x > left + hoverZone.width ||
+                        y < bottom - lyricCol.implicitHeight - root.padV * 2 - root.liftPx || y > bottom)
+                        root.lifted = false;
+                }
+            }
+        }
 
         implicitWidth: Config.sizes.maxLyricsOverlayWidth
         // Hovering grows the window upwards (the bottom edge is pinned), lifting the
@@ -92,6 +121,7 @@ ShellRoot {
 
                 HoverHandler {
                     id: hoverHandler
+                    onHoveredChanged: if (hovered) root.lifted = true
                 }
             }
 
