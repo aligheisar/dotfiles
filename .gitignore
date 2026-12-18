@@ -16,3 +16,4 @@
 .local/bin/cr
 .config/gtk-3.0/bookmarks
 .local/bin/codex
+.local/bin/cua-driver
