@@ -13,6 +13,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
+  name   = "float-misterdonwload-dialog",
+  match  = { class = "misterdownloadmanager", title = "Download File Info" },
+  float  = true,
+  center = true,
+})
+
+hl.window_rule({
   -- Fix some dragging issues with XWayland
   name     = "fix-xwayland-drags",
   match    = {
@@ -52,6 +59,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+  name = "t3code",
+  match = {
+    class = "com.t3tools.T3Code"
+  },
+  workspace = 2
+})
+
+hl.window_rule({
   name = "zed",
   match = {
     class = "dev.zed.Zed"
@@ -83,8 +98,8 @@ hl.window_rule({
 })
 
 hl.layer_rule({
-    match = { namespace = "selection" },
-    no_anim = true,
+  match = { namespace = "selection" },
+  no_anim = true,
 })
 
 hl.layer_rule({
