@@ -22,7 +22,7 @@ terminal: "foot";
 /*	window-command: "wmctrl -i -R {window}";*/
 /*	window-match-fields: "all";*/
 /*	icon-theme: ;*/
-/*	drun-match-fields: "name,generic,exec,categories,keywords";*/
+drun-match-fields: "name,generic,exec,categories,keywords";
 /*	drun-categories: ;*/
 /*	drun-exclude-categories: ;*/
 /*	drun-show-actions: false;*/
@@ -31,19 +31,19 @@ terminal: "foot";
 /*	disable-history: false;*/
 /*	ignored-prefixes: "";*/
 sort: true;
-/*	sorting-method: "normal";*/
+sorting-method: "fzf-v2";
 case-sensitive: false;
 case-smart: true;
 /*	cycle: true;*/
 /*	sidebar-mode: false;*/
-/*	hover-select: false;*/
+hover-select: true;
 /*	eh: 1;*/
 auto-select: false;
 /*	parse-hosts: false;*/
 /*	parse-known-hosts: true;*/
 /*	combi-modes: "window,run";*/
-matching: "normal";
-/*	tokenize: true;*/
+matching: "fuzzy";
+tokenize: true;
 /*	m: "-5";*/
 /*	filter: ;*/
 /*	dpi: -1;*/
@@ -60,7 +60,7 @@ matching: "normal";
 /*	window-thumbnail: false;*/
 /*	drun-use-desktop-cache: false;*/
 /*	drun-reload-desktop-cache: false;*/
-/*	normalize-match: false;*/
+normalize-match: false;
 /*	steal-focus: false;*/
 /*	application-fallback-icon: ;*/
 /*	refilter-timeout-limit: 300;*/
