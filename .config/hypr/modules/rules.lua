@@ -43,11 +43,23 @@ hl.window_rule({
 })
 
 hl.window_rule({
-  name = "zen",
+  name = "zen-main",
   match = {
-    class = "zen"
+    class = "zen",
+    title = "^(?!Little Zen).*"
   },
   workspace = 1
+})
+
+hl.window_rule({
+  name = "zen-little",
+  match = {
+    class = "zen",
+    title = ".*Little Zen.*"
+  },
+  float = true,
+  size = { 1280, 1000 },
+	center = true
 })
 
 hl.window_rule({
