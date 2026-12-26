@@ -17,3 +17,5 @@
 .config/gtk-3.0/bookmarks
 .local/bin/codex
 .local/bin/cua-driver
+.local/bin/android
+.local/bin/sculta*
