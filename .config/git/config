@@ -1,6 +1,7 @@
 [user]
 	name = Ali Gheisar
 	email = ali.gheisar.dev@gmail.com
+	signingkey = /home/ali/.ssh/id_personal.pub
 [core]
 	editor = vim
 [credential "https://github.com"]
@@ -9,3 +10,11 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !/usr/bin/gh auth git-credential
+[gpg]
+	format = ssh
+[commit]
+	gpgsign = true
+[tag]
+	gpgsign = true
+[gpg "ssh"]
+	allowedSignersFile = /home/ali/.ssh/allowed_signers
