@@ -69,4 +69,6 @@ Scope {
     CornerCurves {}
 
     LyricsOverlay {}
+
+    Notifications {}
 }
